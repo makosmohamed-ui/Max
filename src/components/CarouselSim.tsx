@@ -133,7 +133,8 @@ export const CarouselSim: React.FC<CarouselSimProps> = ({ initialView, onBackHom
   const [sim, setSim] = useState<SimState>(() => createInitialSimState(initialView));
   const [cam, setCam] = useState<CamBox>(() => {
     const v = SIM_VIEWS[initialView];
-    return { x: 0, y: 0, w: v.w, h: v.h };
+    const topPad = initialView === 'panel' ? 90 : 0;
+    return { x: 0, y: -topPad, w: v.w, h: v.h + topPad };
   });
   const [infoMode, setInfoMode] = useState(false);
   const [sheetKey, setSheetKey] = useState<string | null>(null);
@@ -178,7 +179,8 @@ export const CarouselSim: React.FC<CarouselSimProps> = ({ initialView, onBackHom
   const fitView = useCallback((viewId: SimViewId, doorOpen?: boolean) => {
     const v = SIM_VIEWS[viewId];
     const w = viewId === 'panel' && !(doorOpen ?? simRef.current.showDoorBack) ? 1100 : v.w;
-    setCam({ x: 0, y: 0, w, h: v.h });
+    const topPad = viewId === 'panel' ? 90 : 0;
+    setCam({ x: 0, y: -topPad, w, h: v.h + topPad });
   }, []);
 
   const switchView = useCallback(
@@ -417,7 +419,10 @@ export const CarouselSim: React.FC<CarouselSimProps> = ({ initialView, onBackHom
       const isTraceableWireOrCable =
         /^pw\d+$/.test(k) ||
         k === 'cpwr' ||
+        k === 'cdisp' ||
+        k === 'cmot' ||
         k === 'cdoor' ||
+        k === 'chmi24' ||
         k === 'ceth1' ||
         k === 'ceth2' ||
         k === 'ceth3' ||

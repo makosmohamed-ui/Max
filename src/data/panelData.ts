@@ -28,9 +28,18 @@ export interface PanelPartDef {
 }
 
 export const XL = [
-  'L', 'PE', 'N', 'PE', 'N1', 'N1', 'L1', '9', '10', '11', '12', '13', '14',
-  '+24', '+24', '23', '24', '25', '26', '19', '20', '21', '22', '27', '28',
-  '29', '30', '31', '32', '35', '36', '37', '38', '024', '024', 'PE',
+  'L', 'N', 'PE',
+  'L1', 'L1', 'L1', 'L1',
+  'PE',
+  'N1', 'N1', 'N1', 'N1',
+  'PE',
+  'U', 'V', 'W',
+  'PE',
+  '9', '10', '11', '12', '13', '14',
+  '+24', '+24', '+24', '+24', '+24',
+  '23', '24', '25', '26', '19', '20', '21', '22', '27', '28',
+  '29', '30', '31', '32', '35', '36', '37', '38',
+  '024', '024', '024', 'PE',
 ];
 
 const xlCounts: Record<string, number> = {};
@@ -215,10 +224,10 @@ export const PANEL_K: Record<string, PanelPartDef> = {
     ],
   ),
   p_plc: {
-    n: 'PLC · Siemens S7-1200 CPU 1215C + SB 1232 AQ',
-    w: 1002,
+    n: 'PLC · Siemens S7-1200 CPU 1215C + SM 1221 DC',
+    w: 1300,
     h: 645,
-    job: 'CPU 1215C DC/DC/RLY + كارت الإشارة SB 1232 AQ: فوق X10 (التغذية L+/M والمداخل I0.0–I1.5) وX11، تحت X19 (0M/AQ0 أنالوج 0-10V للإنفرتر)، وX12 (مخارج ريليه Q0.0–Q1.1).',
+    job: 'CPU 1215C DC/DC/RLY + وحدة التوسعة SM 1221 DC (16 مدخل للستيشنات I2.0–I3.7) + كارت الإشارة SB 1232 AQ.',
     t: [
       ['L+', 230.0, 43.0, null, 'L+', -1],
       ['M', 251.4, 43.0, null, 'M', -1],
@@ -259,7 +268,7 @@ export const PANEL_K: Record<string, PanelPartDef> = {
       ['Q1.0', 871.5, 602.0, null, 'Q1.0', 1],
       ['Q1.1', 900.6, 602.0, null, 'Q1.1', 1],
     ],
-    d: () => plcFaceSvg({ doorsOpen: true }),
+    d: () => plcFaceSvg({ doorsOpen: true, withExpansion: true }),
   },
   p_x2: {
     n: 'X2 · شريط التوزيع',
@@ -309,35 +318,32 @@ const panCol = (l: string) =>
 export const PANN: Array<[string, string, string, string]> = (() => {
   const o: Array<[string, string, string, string]> = [];
   const a = (x: string, y: string, l: string) => o.push([x, y, l, panCol(l)]);
-  a('x2.L1#2', 'f1.1', 'L1');
-  a('x2.L1#3', 'r1.11', 'L1');
-  a('x2.L1#4', 'psu.L', 'L1');
+  a('x1.L1#2', 'r1.11', 'L1');
+  a('x1.L1#3', 'f1.1', 'L1');
+  a('x1.L1#4', 'psu.L', 'L1');
   a('f1.2', 'k1.L3', 'L1.1');
   a('k1.T3', 'inv.L1', 'L1.2');
   a('x1.+24#2', 'k1.L2', '+24');
-  a('r1.14', 'x2b.L1#5', 'L1.3');
-  a('x2.L1#5', 'sk.L', 'L1.3');
-  a('x1.N1', 'x1.N1#2', 'N1');
-  a('x1.N1', 'inv.L2', 'N1');
-  a('x1.N1', 'sk.N', 'N1');
-  a('x1.N1#2', 'psu.N', 'N1');
+  a('x1.N1#2', 'inv.L2', 'N1');
+  a('x1.N1#3', 'sk.N', 'N1');
+  a('x1.N1#4', 'psu.N', 'N1');
+  a('inv.U', 'x1.U', 'U');
+  a('inv.V', 'x1.V', 'V');
+  a('inv.W', 'x1.W', 'W');
   a('psu.+V', 'f2.1', '+24');
   a('f2.2', 'x1.+24', '+24');
-  a('x1.+24', 'x1.+24#2', '+24');
   a('x1.+24#2', 'plc.L+', '+24');
-  a('x1.+24#2', 'plc.1L', '+24');
-  a('x1.+24#2', 'plc.2L', '+24');
+  a('x1.+24#3', 'plc.1L', '+24');
+  a('x1.+24#3', 'plc.2L', '+24');
   a('psu.-V', 'x1.024', '024');
   a('x1.024', 'plc.M', '024');
   a('x1.024', 'plc.1M', '024');
-  a('x1.024', 'k1.A2', '024');
-  a('x1.024', 'x1.024#2', '024');
+  a('x1.024#2', 'k1.A2', '024');
   ['r1', 'r2', 'r3', 'r4'].forEach((r) => a('x1.024#2', `${r}.A2`, '024'));
   a('x1.024#2', 'r3.14', '024');
   a('x1.024#2', 'r4.14', '024');
-  a('x1.+24#2', 'x2b.+24', '+24');
-  a('x2.+24', 'sw.+24', '+24');
-  a('x1.024#2', 'sw.024', '024');
+  a('x1.+24#4', 'sw.+24', '+24');
+  a('x1.024#3', 'sw.024', '024');
   a('x1.9', 'k1.A1', '9');
   a('x1.9', 'k1.14', '9');
   a('x1.10', 'k1.13', '10');
@@ -380,21 +386,23 @@ export const PANN: Array<[string, string, string, string]> = (() => {
 })();
 
 export const PRES = new Set([
-  'x1', 'x2', 'x2b', 'sk', 'sw', 'f1', 'f2', 'psu', 'plc', 'inv', 'k1', 'r1', 'r2', 'r3', 'r4',
+  'x1', 'sk', 'sw', 'f1', 'f2', 'psu', 'plc', 'inv', 'k1', 'r1', 'r2', 'r3', 'r4',
 ]);
 
 export const PWX: PanelWire[] = [
-  { id: 1001, a: 'x1.L', b: 'src', label: 'L', col: '#ef4444', top: 1, st: () => true, job: 'فاز 220V (أحمر) من كابل الباور الرئيسي عبر جلاند 1' },
-  { id: 1005, a: 'x1.PE', b: 'src', label: 'PE', col: '#22c55e', top: 1, st: () => true, job: 'طرف الأرضي (أصفر/أخضر) من كابل الباور الرئيسي عبر جلاند 1' },
-  { id: 1002, a: 'x1.N', b: 'src', label: 'N', col: '#3b82f6', top: 1, st: () => true, job: 'نيوترال (أزرق) من كابل الباور الرئيسي عبر جلاند 1' },
-  { id: 1006, a: 'x1.L', b: 'main', label: 'L', col: '#ef4444', top: 0, st: () => true, job: 'فاز خارج من أسفل X1 إلى مفتاح الفصل الأحمر EMAS 20A على الباب' },
-  { id: 1007, a: 'x1.N', b: 'main', label: 'N', col: '#3b82f6', top: 0, st: () => true, job: 'نيوترال خارج من أسفل X1 إلى مفتاح الفصل الأحمر EMAS 20A على الباب' },
-  { id: 1004, a: 'x1.N1', b: 'main', label: 'N1', col: '#3b82f6', top: 1, st: (d) => d.main, job: 'نيوترال راجع من مفتاح الباب EMAS 20A ليغذي روزيتا X1 (N1) فوق' },
-  { id: 1003, a: 'x2.L1', b: 'main', label: 'L1', col: '#ef4444', top: 0, st: (d) => d.main, job: 'كهرباء راجعة من مفتاح الباب EMAS 20A لتغذي روزيتا X2 (L1) تحت وتوزيع اللوحة' },
+  { id: 1001, a: 'x1.L', b: 'src', label: 'L', col: '#ef4444', top: 1, st: () => true, job: 'فاز 220V (أحمر) من كابل التغذية الرئيسية عبر جلاند #2' },
+  { id: 1002, a: 'x1.N', b: 'src', label: 'N', col: '#3b82f6', top: 1, st: () => true, job: 'نيوترال (أزرق) من كابل التغذية الرئيسية عبر جلاند #2' },
+  { id: 1005, a: 'x1.PE', b: 'src', label: 'PE', col: '#22c55e', top: 1, st: () => true, job: 'طرف الأرضي (أصفر/أخضر) من كابل التغذية الرئيسية عبر جلاند #2' },
+  { id: 1006, a: 'x1.L', b: 'main', label: 'L', col: '#ef4444', top: 0, st: () => true, job: 'فاز خارج من أسفل X1 إلى مفتاح الفصل الرئيسي EMAS 20A' },
+  { id: 1007, a: 'x1.N', b: 'main', label: 'N', col: '#3b82f6', top: 0, st: () => true, job: 'نيوترال خارج من أسفل X1 إلى مفتاح الفصل الرئيسي EMAS 20A' },
+  { id: 1003, a: 'x1.L1', b: 'main', label: 'L1', col: '#ef4444', top: 1, st: (d) => d.main, job: 'فاز راجع من مفتاح الفصل EMAS 20A وداخل من أعلى روزيتا X1 (مجموعة L1 الرباعية بالكوبري)' },
+  { id: 1004, a: 'x1.N1', b: 'main', label: 'N1', col: '#3b82f6', top: 1, st: (d) => d.main, job: 'نيوترال راجع من مفتاح الفصل EMAS 20A وداخل من أعلى روزيتا X1 (مجموعة N1 الرباعية بالكوبري)' },
   { id: 1014, a: 'r1.14', b: 'sk', label: 'L1.3', col: '#ef4444', st: (d) => d.main && d.r1, job: 'فاز لبريزة الكمبيوتر SK-1 (لما الريليه R1 يسحب)' },
-  { id: 1011, a: 'inv.U', b: 'motor', label: 'U', col: '#c084fc', st: (d) => d.run, job: 'فاز من الإنفرتر للموتور' },
-  { id: 1012, a: 'inv.V', b: 'motor', label: 'V', col: '#c084fc', st: (d) => d.run, job: 'فاز من الإنفرتر للموتور' },
-  { id: 1013, a: 'inv.W', b: 'motor', label: 'W', col: '#c084fc', st: (d) => d.run, job: 'فاز من الإنفرتر للموتور' },
+  { id: 1016, a: 'x1.L1#2', b: 'disp', label: 'L1', col: '#ef4444', top: 1, st: (d) => d.main, job: 'فاز L1 خارج من أعلى X1 (مجموعة L1) عبر جلاند #1 إلى فيشة شاشة العرض' },
+  { id: 1015, a: 'x1.N1#2', b: 'disp', label: 'N1', col: '#3b82f6', top: 1, st: (d) => d.main, job: 'نيوترال N1 خارج من أعلى X1 (مجموعة N1) عبر جلاند #1 إلى فيشة شاشة العرض' },
+  { id: 1011, a: 'x1.U', b: 'motor', label: 'U', col: '#c084fc', top: 1, st: (d) => d.run, job: 'فاز U من أعلى X1 عبر جلاند #3 إلى موتور الكاروسيل' },
+  { id: 1012, a: 'x1.V', b: 'motor', label: 'V', col: '#c084fc', top: 1, st: (d) => d.run, job: 'فاز V من أعلى X1 عبر جلاند #3 إلى موتور الكاروسيل' },
+  { id: 1013, a: 'x1.W', b: 'motor', label: 'W', col: '#c084fc', top: 1, st: (d) => d.run, job: 'فاز W من أعلى X1 عبر جلاند #3 إلى موتور الكاروسيل' },
 ];
 
 export const PXA: Record<string, { x: number; y: number; sc: number; k: string }> = {
@@ -406,8 +414,8 @@ export const PXA: Record<string, { x: number; y: number; sc: number; k: string }
   r2: { x: 505, y: 440, sc: 0.49, k: 'p_r' },
   r3: { x: 545, y: 440, sc: 0.49, k: 'p_r' },
   r4: { x: 585, y: 440, sc: 0.49, k: 'p_r' },
-  plc: { x: 650, y: 440, sc: 0.275, k: 'p_plc' },
-  psu: { x: 925, y: 440, sc: 0.53, k: 'p_psu' },
+  plc: { x: 636, y: 440, sc: 0.238, k: 'p_plc' },
+  psu: { x: 954, y: 440, sc: 0.53, k: 'p_psu' },
   pc: { x: 42, y: 948, sc: 1, k: 'p_pc' },
   sk: { x: 635, y: 989, sc: 0.65, k: 'p_sk' },
   adp: { x: 386, y: 1182, sc: 1, k: 'p_adp' },
@@ -415,7 +423,7 @@ export const PXA: Record<string, { x: number; y: number; sc: number; k: string }
   sw: { x: 760, y: 980, sc: 1, k: 'p_sw' },
 };
 
-export const X1X = 100;
+export const X1X = 95;
 export const X2X = 860;
 export const X2Y = 986;
 

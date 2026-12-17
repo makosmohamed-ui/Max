@@ -5,13 +5,12 @@ import {
   PWL_CACHE,
   PXA,
   X1X,
-  X2X,
-  X2Y,
   XL,
 } from '../data/panelData';
+import { ktp400RearSvg, schneiderContactSvg } from '../data/doorBackSvg';
 import { fuseFaceSvg } from '../data/fuseFaceSvg';
 import { k1FaceSvg } from '../data/k1FaceSvg';
-import { plcFaceSvg } from '../data/plcFaceSvg';
+import { plcFaceSvg, sm1221ExpansionSvg } from '../data/plcFaceSvg';
 import { psuFaceSvg } from '../data/psuFaceSvg';
 import { rslFaceSvg } from '../data/rslFaceSvg';
 import type { DerivedState, SimState, SimViewId } from '../types/sim';
@@ -797,7 +796,9 @@ export const SIM_VIEWS: Record<SimViewId, SimViewDef> = {
     box: (k) => {
       const m: Record<string, [number, number, number, number]> = {
         main: [0, 0, 0, 0],
-        psu: [920, 440, 70, 195],
+        psu: [952, 438, 56, 164],
+        plc: [634, 438, 240, 158],
+        sm: [872, 438, 76, 158],
         f1: [340, 435, 45, 130],
         f2: [398, 435, 45, 130],
         inv: [35, 435, 185, 420],
@@ -824,7 +825,7 @@ export const SIM_VIEWS: Record<SimViewId, SimViewDef> = {
           <linearGradient id="ferg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0a0b0d"/><stop offset=".35" stop-color="#3a3f46"/><stop offset=".7" stop-color="#15181c"/><stop offset="1" stop-color="#050607"/></linearGradient>
           <clipPath id="pcRearFaceClip"><path d="M96 346H458Q512 348 512 372V428Q512 444 474 445H80Q41 444 41 428V372Q41 348 96 346Z"/></clipPath>
         </defs>` +
-        R(0, 0, stageW, 1385, '#0b1118', '', 0) +
+        R(0, -120, stageW, 1505, '#0b1118', '', 0) +
         R(10, 50, 1080, 1230, 'url(#pbg)', 'stroke="#475569" stroke-width="8"', 10) +
         `<rect x="10" y="50" width="1080" height="1230" rx="10" filter="url(#pnz)" pointer-events="none"/>` +
         `<rect x="10" y="50" width="1080" height="1230" rx="10" fill="url(#pvg)" pointer-events="none"/>` +
@@ -881,39 +882,28 @@ export const SIM_VIEWS: Record<SimViewId, SimViewDef> = {
 
       const ductTrunks =
         `<g pointer-events="none">` +
-        // Top duct (y: 60..122, open center y: 73..109)
-        trunkWire('M108 80 H620', '#ef4444', d.main, 3) +
-        trunkWire('M138 86 H620', '#3b82f6', d.main, 3) +
-        trunkWire('M212 92 H635', '#facc15', d.v, 2.6) +
-        trunkWire('M242 98 H635', '#60a5fa', d.psu, 2.6) +
-        trunkWire('M227 104 H605', '#4ade80', d.k, 2.4) +
-        // Upper-mid duct (y: 330..392, open center y: 343..379)
-        trunkWire('M197 347 H1045', '#ef4444', d.main, 3) +
-        trunkWire('M167 353 H1046', '#3b82f6', d.main, 3) +
-        trunkWire('M302 359 H1035', '#facc15', d.psu, 2.8) +
-        trunkWire('M369 365 H1041', '#60a5fa', d.psu, 2.8) +
-        trunkWire('M227 371 H800', '#4ade80', d.k, 2.5) +
-        trunkWire('M435 376 H795', '#facc15', d.v, 2.4) +
+        // Upper-mid duct (y: 330..392, open center y: 343..379): non-overlapping horizontal lanes
+        trunkWire('M447.5 368 H1036', '#facc15', d.psu, 2.6) +
+        trunkWire('M777.5 374 H1040', '#60a5fa', d.psu, 2.6) +
+        trunkWire('M297.5 380 H1021', '#c084fc', d.run, 2.6) +
         // Row-1 bottom duct (y: 690..740, open center y: 703..727)
-        trunkWire('M225 706 H1031', '#ef4444', d.inv || d.v, 3) +
+        trunkWire('M225 706 H1034', '#ef4444', d.inv || d.v, 2.8) +
         trunkWire('M488 711 H915', '#facc15', d.v, 2.6) +
         trunkWire('M225 716 H532', '#4ade80', d.r2, 2.6) +
         trunkWire('M225 721 H816', '#c084fc', d.v, 2.6) +
-        trunkWire('M552 725 H1041', '#60a5fa', d.psu, 2.4) +
-        // Right vertical duct (x: 1018..1060, open center x: 1028..1050)
-        trunkWire('M1031 706 V1232', '#ef4444', d.v, 2.8) +
-        trunkWire('M1035 359 V902', '#facc15', d.v, 2.6) +
-        trunkWire('M1041 365 V913', '#60a5fa', d.psu, 2.6) +
-        trunkWire('M1047 353 V1244', '#3b82f6', d.main, 2.8) +
+        trunkWire('M552 725 H1040', '#60a5fa', d.psu, 2.4) +
+        // Right vertical duct (x: 1018..1060): distinct tracks for U/V/W (1021), L (1025), N (1031), +24 (1036), 024 (1040), N1 (1044), L1 (1054)
+        trunkWire('M1021 380 V893', '#c084fc', d.run, 2.6) +
+        trunkWire('M1036 368 V902', '#facc15', d.v, 2.6) +
+        trunkWire('M1040 374 V913', '#60a5fa', d.psu, 2.6) +
         // Row-2 top duct (y: 870..932, open center y: 883..919)
         trunkWire('M115 886 H215', '#ef4444', d.inv, 3) +
-        trunkWire('M943 886 H1031', '#ef4444', d.v, 2.8) +
-        trunkWire('M48 893 H185', '#c084fc', d.run, 3.2) +
-        trunkWire('M786 902 H1035', '#facc15', d.v, 2.6) +
-        trunkWire('M789 913 H1041', '#60a5fa', d.psu, 2.6) +
+        trunkWire('M943 886 H1034', '#ef4444', d.v, 2.8) +
+        trunkWire('M95 893 H1021', '#c084fc', d.run, 3) +
+        trunkWire('M786 902 H1036', '#facc15', d.v, 2.6) +
+        trunkWire('M789 913 H1040', '#60a5fa', d.psu, 2.6) +
         // Bottom duct (y: 1215..1263, open center y: 1228..1250)
-        trunkWire('M682 1232 H1031', '#ef4444', d.v, 2.8) +
-        trunkWire('M660 1244 H1047', '#3b82f6', d.main, 2.8) +
+        trunkWire('M832 1232 H1038', '#facc15', d.v, 2.6) +
         `</g>`;
 
       o +=
@@ -1064,29 +1054,18 @@ export const SIM_VIEWS: Record<SimViewId, SimViewDef> = {
         return t1;
       };
 
-      // X1 & X2 strips
+      // X1 consolidated top terminal strip (no bottom X2 strip)
       o += part(
         s,
         'x1',
         stripSVG(PANEL_K.p_x1.t, [
-          { a: 'N1', b: 'N1#2', col: '#3b82f6', live: d.main, mark: true },
-          { a: '+24', b: '+24#2', col: '#facc15', live: d.psu, mark: true },
-          { a: '024', b: '024#2', col: '#60a5fa', live: d.psu, mark: true },
+          { a: 'L1', b: 'L1#4', col: '#ef4444', live: d.main, mark: true },
+          { a: 'N1', b: 'N1#4', col: '#3b82f6', live: d.main, mark: true },
+          { a: '+24', b: '+24#5', col: '#facc15', live: d.psu, mark: true },
+          { a: '024', b: '024#3', col: '#60a5fa', live: d.psu, mark: true },
         ], X1X),
         'ترمنالات X1',
       );
-      o +=
-        part(
-          s,
-          'x2',
-          `<g transform="translate(${X2X} ${X2Y}) scale(.85) translate(-40 -150)">` +
-            stripSVG(PANEL_K.p_x2.t, [
-            { a: '+24', b: '+24#5', col: '#facc15', live: d.psu },
-            { a: 'L1', b: 'L1#4', col: '#ef4444', live: d.main },
-            ], 40) +
-            '</g>',
-          'ترمنالات X2',
-        ) + T(X2X + 32, X2Y - 10, 'X2', 13, 'l');
 
       const G = (k: string, inner: string) => {
         const p = PXA[k];
@@ -1376,11 +1355,12 @@ export const SIM_VIEWS: Record<SimViewId, SimViewDef> = {
         swPortCallouts +
         nm('sw', 'SW-1');
 
-      // PLC (Realistic S7-1200 CPU 1215C + SB 1232 AQ + Openable Doors + MC X50 + PROFINET)
+      // PLC (Siemens S7-1200 CPU 1215C DC/DC/RLY + docked SM 1221 DC 16x24VDC expansion)
       const forceActive =
         Object.keys(s.panel.plcForceDi).length > 0 ||
         Object.keys(s.panel.plcForceDq).length > 0 ||
         s.panel.plcForceAqMv !== null;
+      const smDi = s.sts.map((st) => Boolean(d.v && (st.es || st.p !== 1)));
       const plcSvg = plcFaceSvg({
         label: 'PLC1',
         powered: d.v,
@@ -1396,21 +1376,35 @@ export const SIM_VIEWS: Record<SimViewId, SimViewDef> = {
         mcInserted: !s.panel.plcMcRemoved,
         sb1232Installed: !s.panel.plcSbRemoved,
       });
+      const smSvg = sm1221ExpansionSvg(d.v, smDi);
 
       o +=
+        `<g transform="translate(${PXA.plc.x} ${PXA.plc.y}) scale(${PXA.plc.sc})">` +
         part(
           s,
           'plc',
-          `<g transform="translate(${PXA.plc.x} ${PXA.plc.y}) scale(${PXA.plc.sc})"><rect x="0" y="0" width="1002" height="645" fill="transparent"/>${plcSvg}</g>`,
-          'PLC',
-        );
+          `<rect x="0" y="0" width="1002" height="645" fill="transparent"/>${plcSvg}`,
+          'PLC CPU 1215C',
+        ) +
+        part(
+          s,
+          'sm',
+          `<rect x="1002" y="0" width="298" height="645" fill="transparent"/>${smSvg}`,
+          'وحدة التوسعة SM 1221 DC',
+        ) +
+        `</g>`;
 
       // Cable & Connector Helpers
       const selW = s.selectedWire;
       const cableGlowColors: Record<string, string> = {
+        cpwr: '#ef4444',
+        cdisp: '#ef4444',
+        cmot: '#c084fc',
+        cdoor: '#ef4444',
         ceth1: '#38bdf8',
         ceth2: '#38bdf8',
         ceth3: '#38bdf8',
+        chmi24: '#facc15',
         cdp: '#f8fafc',
         cswp: '#facc15',
         cpw: '#ef4444',
@@ -1570,28 +1564,40 @@ export const SIM_VIEWS: Record<SimViewId, SimViewDef> = {
           swPlugIn(801, 1024, '#9ca3af', '#4b5563');
 
         // 2. White PROFINET Ethernet cable: PLC P1 -> Row-1 bottom duct -> right vertical duct -> Row-2 top duct -> SW-1 Port 5
-        const eth2StartY = s.panel.eth2Out ? 632 : 614;
-        const ceth2Path = `M680.8 ${eth2StartY} V706 Q680.8 716 690.8 716 H1022 Q1032 716 1032 726 V878 Q1032 888 1022 888 H820 Q810 888 810 898 V995 Q810 1003 801 1003`;
-        traceCables.push({ id: 'ceth2', d: ceth2Path, col: '#38bdf8', endA: [680.8, eth2StartY], endB: [801, 1003] });
+        const plcEthX = +(PXA.plc.x + 112 * PXA.plc.sc).toFixed(1);
+        const plcEthY = +(PXA.plc.y + 611 * PXA.plc.sc).toFixed(1);
+        const eth2StartY = s.panel.eth2Out ? plcEthY + 24 : plcEthY + 6;
+        const ceth2Path = `M${plcEthX} ${eth2StartY} V706 Q${plcEthX} 716 ${plcEthX + 10} 716 H1022 Q1032 716 1032 726 V878 Q1032 888 1022 888 H820 Q810 888 810 898 V995 Q810 1003 801 1003`;
+        traceCables.push({ id: 'ceth2', d: ceth2Path, col: '#38bdf8', endA: [plcEthX, eth2StartY], endB: [801, 1003] });
         o +=
           tube('ceth2', 'كابل شبكة PLC (P1)', ceth2Path, '#d8d4c8', '#6f6c63', '#f6f4ec', 6.2) +
-          rj(680.8, s.panel.eth2Out ? 627 : 608, -90) +
+          rj(plcEthX, s.panel.eth2Out ? plcEthY + 19 : plcEthY, -90) +
           swPlugIn(801, 1003, '#d8d4c8', '#6f6c63');
 
-        // 3. White Ethernet cable: SW-1 Port 3 -> bottom duct -> spiral wrap across hinge -> KTP400 PROFINET rear port on open door
+        // 3. White Ethernet cable: SW-1 Port 3 -> bottom duct -> spiral wrap across hinge -> KTP400 PROFINET (LAN) X1 P1 on open door
         const eth3StartX = s.panel.eth3Out ? 819 : 801;
-        const ceth3Path = s.showDoorBack
-          ? `M${eth3StartX} 1045 H824 Q832 1045 832 1055 V1226 Q832 1236 842 1236 H1032 Q1044 1236 1052 1218 L1085 1126 C1130 1104 1175 964 1264 950 H1380 Q1396 950 1396 934 V882`
+        const ceth3CabinetPath = `M${eth3StartX} 1045 H824 Q832 1045 832 1055 V1226 Q832 1236 842 1236 H1032 Q1044 1236 1052 1218 L1085 1126 C1130 1104 1175 964 1255 950`;
+        const ceth3FullPath = s.showDoorBack
+          ? `${ceth3CabinetPath} H1366 Q1380 950 1380 936 V858`
           : `M${eth3StartX} 1045 H824 Q832 1045 832 1055 V1235`;
         traceCables.push({
           id: 'ceth3',
-          d: ceth3Path,
+          d: ceth3FullPath,
           col: '#38bdf8',
           endA: [eth3StartX, 1045],
-          endB: s.showDoorBack ? [1396, 882] : [832, 1235],
+          endB: s.showDoorBack ? [1380, 858] : [832, 1235],
         });
+        // When door back is open, the door-side entry into KTP400 X1 P1 is drawn after ktp400RearSvg so the RJ45 boot sits visibly inside the port
         o +=
-          tube('ceth3', 'كابل شاشة سيمنز', ceth3Path, '#d8d4c8', '#6f6c63', '#f6f4ec', 5.8) +
+          tube(
+            'ceth3',
+            'كابل شاشة سيمنز',
+            s.showDoorBack ? ceth3CabinetPath : ceth3FullPath,
+            '#d8d4c8',
+            '#6f6c63',
+            '#f6f4ec',
+            5.8,
+          ) +
           (s.panel.eth3Out ? rj(819, 1045, 180) : swPlugIn(801, 1045, '#d8d4c8', '#6f6c63')) +
           (s.showDoorBack
             ? ''
@@ -1607,11 +1613,12 @@ export const SIM_VIEWS: Record<SimViewId, SimViewDef> = {
           '<g pointer-events="none"><rect x="63" y="1110" width="10" height="5" fill="#c9a24a"/></g>' +
           '<text x="68" y="1127" style="font:700 10px sans-serif;text-anchor:middle;fill:#111827">شاشة العرض</text>';
 
-        // 6. 24V Barrel Pin ("إبرة") DC Power Plug seated on top of SW-1 (787.6, 980) fed from X2 (+24 & 024) inside middle duct
+        // 6. 24V Barrel Pin ("إبرة") DC Power Plug seated on top of SW-1 (787.6, 980) fed from top X1 (+24 & 024) via right duct
         const swPwrDy = s.panel.swPowerOut ? -17 : 0;
+        const swPwrX1 = epos('x1.+24#4')?.x ?? 492.5;
         const cswpStartY = 952 + swPwrDy;
-        const cswpPath = `M787.6 ${cswpStartY} V900 Q787.6 892 796 892 H875`;
-        traceCables.push({ id: 'cswp', d: cswpPath, col: '#facc15', endA: [787.6, cswpStartY], endB: [875, 892] });
+        const cswpPath = `M787.6 ${cswpStartY} V902 Q787.6 892 797.6 892 H1026 Q1036 892 1036 882 V378 Q1036 368 1026 368 H${swPwrX1 + 10} Q${swPwrX1} 368 ${swPwrX1} 358 V262`;
+        traceCables.push({ id: 'cswp', d: cswpPath, col: '#facc15', endA: [787.6, cswpStartY], endB: [swPwrX1, 262] });
         o +=
           tube('cswp', 'كابل تغذية السويتش 24V (فيشة إبرة)', cswpPath, '#1c1f23', '#000', '#555b63', 4.8) +
           `<g transform="translate(0 ${swPwrDy})" pointer-events="none">` +
@@ -1723,9 +1730,24 @@ export const SIM_VIEWS: Record<SimViewId, SimViewDef> = {
           const i = (idx[key] = (idx[key] ?? -1) + 1);
           const q = cl(p.sc * 1.6, 0.5, 1);
           const lw = cl(p.sc * 6.5, 2.6, 4.4);
-          const dx = (i - (n - 1) / 2) * (1.4 * q + 1.4);
+          const stepDx = n > 1 ? Math.min(1.4 * q + 1.4, 9.6 / (n - 1)) : 0;
+          const dx = (i - (n - 1) / 2) * stepDx;
           const x = p.x + dx;
-          const y1 = p.yd;
+          const topLaneEndY: Record<number, number> = {
+            1016: 82,
+            1015: 87,
+            1001: 92,
+            1002: 97,
+            1005: 102,
+            1011: 85,
+            1012: 91,
+            1013: 97,
+            1003: 110,
+            1004: 116,
+            1006: 344,
+            1007: 350,
+          };
+          const y1 = topLaneEndY[w.id] ?? p.yd;
 
           // Real-world V20 4-lane separated I/O bundle (8, 5, 13, 2 from IMG_3321) gathered by a single white zip-tie before Row-1 duct
           const isInvIo = p.k === 'inv' && /^inv\.(2|5|8|13)$/.test(e);
@@ -1806,7 +1828,9 @@ export const SIM_VIEWS: Record<SimViewId, SimViewDef> = {
           const isMotorFork = p.k === 'inv' && /^inv\.[UVW]$/.test(e);
           const sy = isMotorFork
             ? 856
-            : p.y + (y1 - p.y) * 0.5 + p.dir * lvl * 16 + (i % 2 ? p.dir * 14 : 0);
+            : p.k === 'x1' && p.dir < 0
+              ? 136
+              : p.y + (y1 - p.y) * 0.5 + p.dir * lvl * 16 + (i % 2 ? p.dir * 14 : 0);
           const isPlc = p.k === 'plc';
           const fe = isPlc ? 2.8 : 9 * q;
           const ferY = p.dir < 0 ? p.y - fe : isPlc ? p.y : p.y + 1;
@@ -1828,8 +1852,22 @@ export const SIM_VIEWS: Record<SimViewId, SimViewDef> = {
                 : w.id === 1002
                   ? '#2563eb'
                   : '#16a34a'
-              : '#0a0a0a';
-          const isPeCore = w.b === 'src' && w.id === 1005;
+              : w.b === 'disp'
+                ? w.id === 1016
+                  ? '#dc2626'
+                  : w.id === 1015
+                    ? '#2563eb'
+                    : '#16a34a'
+                : w.b === 'motor'
+                  ? w.id === 1018
+                    ? '#16a34a'
+                    : w.id === 1012
+                      ? '#eab308'
+                      : w.id === 1013
+                        ? '#2563eb'
+                        : '#0a0a0a'
+                  : '#0a0a0a';
+          const isPeCore = (w.b === 'src' && w.id === 1005) || (w.b === 'disp' && w.id === 1017) || (w.b === 'motor' && w.id === 1018);
           o += part(
             s,
             `pw${w.id}`,
@@ -1853,24 +1891,46 @@ export const SIM_VIEWS: Record<SimViewId, SimViewDef> = {
         });
         if (isWireSel && collectedEnds.length > 0) {
           const extTag =
-            w.b === 'src'
-              ? 'جلاند #1 · كابل الباور'
-              : w.b === 'main'
-                ? 'مفتاح الباب EMAS 20A'
-                : w.b === 'motor'
-                  ? 'الموتور 1M5'
-                  : w.b === 'sk'
-                    ? 'بريزة SK-1'
-                    : undefined;
+            w.b === 'disp'
+              ? 'جلاند #1 · فيشة شاشة العرض'
+              : w.b === 'src'
+                ? 'جلاند #2 · كابل التغذية'
+                : w.b === 'main'
+                  ? 'مفتاح الباب EMAS 20A'
+                  : w.b === 'motor'
+                    ? 'جلاند #3 · الموتور 1M5'
+                    : w.b === 'sk'
+                      ? 'بريزة SK-1'
+                      : undefined;
           if (w.b === 'sk') {
             const skL = epos('sk.L');
             if (skL) collectedEnds.push({ x: skL.x, y: skL.y, yd: skL.yd });
           }
-          traceWires.push({ wireId: w.id, col: w.col, pts: collectedEnds, extTag });
+          let directPath: string | undefined;
+          if (w.b === 'disp' && collectedEnds.length === 1) {
+            const p0 = collectedEnds[0];
+            const dispLane = w.id === 1016 ? 75 : 80;
+            directPath = `M${p0.x} ${p0.y} V${dispLane + 7} Q${p0.x} ${dispLane} ${p0.x - 7} ${dispLane} H126 Q118 ${dispLane} 118 ${dispLane - 6} V-36 C118 -58 153 -58 153 -38 V2`;
+          } else if (w.b === 'src' && collectedEnds.length === 1) {
+            const p0 = collectedEnds[0];
+            const srcLane = w.id === 1001 ? 85 : w.id === 1002 ? 90 : 95;
+            directPath = `M${p0.x} ${p0.y} V${srcLane + 7} Q${p0.x} ${srcLane} ${p0.x + 7} ${srcLane} H180 Q188 ${srcLane} 188 ${srcLane - 6} V-86`;
+          } else if (w.b === 'motor' && collectedEnds.length === 1) {
+            const p0 = collectedEnds[0];
+            const motLane = w.id === 1011 ? 78 : w.id === 1012 ? 84 : 90;
+            directPath = `M${p0.x} ${p0.y} V${motLane + 7} Q${p0.x} ${motLane} ${p0.x - 7} ${motLane} H266 Q258 ${motLane} 258 ${motLane - 6} V-86`;
+          } else if (w.b === 'main' && collectedEnds.length === 1) {
+            const p0 = collectedEnds[0];
+            if (w.id === 1006) directPath = `M${p0.x} ${p0.y} V344 H1025 V1082 H1042 V1072`;
+            else if (w.id === 1007) directPath = `M${p0.x} ${p0.y} V350 H1031 V1082 H1052 V1072`;
+            else if (w.id === 1003) directPath = `M${p0.x} ${p0.y} V110 Q${p0.x} 102 ${p0.x + 8} 102 H1042 Q1050 102 1050 110 V1016`;
+            else if (w.id === 1004) directPath = `M${p0.x} ${p0.y} V116 Q${p0.x} 108 ${p0.x + 8} 108 H1036 Q1044 108 1044 116 V1016`;
+          }
+          traceWires.push({ wireId: w.id, col: w.col, pts: collectedEnds, directPath, extTag });
         }
       });
 
-      // Top 8 PG Cable Glands + Cable #1 (Main 220V Grey Multi-Core -> X1 L/PE/N) + Door Switch EMAS 20A Harness + Bottom 3 PG Glands
+      // Top 10 PG Cable Glands + Cable #1 (Main 220V Grey Multi-Core -> X1 L/PE/N) + Door Switch EMAS 20A Harness (all cables top-only)
       const pgGlandSvg = (cx: number, yPlate: number, dir: -1 | 1, num: number, active = false, spiral = false) =>
         `<g transform="translate(${cx} ${yPlate}) scale(1 ${dir === -1 ? 1 : -1})" filter="url(#psh)">` +
         `<rect x="-19" y="-6" width="38" height="7" rx="1.5" fill="url(#pgNut)" stroke="#334155" stroke-width=".9"/>` +
@@ -1888,62 +1948,155 @@ export const SIM_VIEWS: Record<SimViewId, SimViewDef> = {
         `<text x="0" y="${dir === -1 ? -18.3 : -24}" transform="${dir === 1 ? 'scale(1 -1)' : ''}" style="font:800 8.5px sans-serif;fill:#f8fafc;text-anchor:middle">${num}</text>` +
         `</g>`;
 
-      // Cable #1: Top Gland #1 (x=122) -> grey multi-core cable -> strips into L (red), PE (yellow/green), N (blue) inside upper duct
-      const pwrCableExt = `M122 2 V22`;
-      const pwrCoreL = `M122 50 V72 Q122 86 107.5 91`;
-      const pwrCorePE = `M122 50 V91`;
-      const pwrCoreN = `M122 50 V72 Q122 86 137.5 91`;
-      const cpwrTrace = `${pwrCableExt} M122 50 V72 Q122 86 107.5 91 V170 M122 50 V170 M122 50 V72 Q122 86 137.5 91 V170`;
-      traceCables.push({ id: 'cpwr', d: cpwrTrace, col: '#ef4444', endA: [122, 6], endB: [122.5, 170] });
+      // Cable #1: Top Gland #1 (x=118) -> Display Screen cable with Female Trailing Socket (فيشة نتاية at x=153)
+      // Inside cabinet: 2 cores only (L1 y=75->82, N1 y=80->87) routed above cpwr lanes — NO PE in display cable
+      const dispX_L1 = epos('x1.L1#2', 1)?.x ?? 162.5;
+      const dispX_N1 = epos('x1.N1#2', 1)?.x ?? 237.5;
+      const dispExtLoop = `M118 22 V-36 C118 -58 153 -58 153 -38`;
+      const dispCoreL1 = `M118 50 V69 Q118 75 126 75 H${dispX_L1 - 7} Q${dispX_L1} 75 ${dispX_L1} 82`;
+      const dispCoreN1 = `M118 50 V74 Q118 80 126 80 H${dispX_N1 - 7} Q${dispX_N1} 80 ${dispX_N1} 87`;
+      const cdispTrace = `M153 2 V-38 C153 -58 118 -58 118 -36 V69 Q118 75 126 75 H${dispX_L1 - 7} Q${dispX_L1} 75 ${dispX_L1} 82 V170 M118 50 V74 Q118 80 126 80 H${dispX_N1 - 7} Q${dispX_N1} 80 ${dispX_N1} 87 V170`;
+      traceCables.push({ id: 'cdisp', d: cdispTrace, col: '#ef4444', endA: [153, 2], endB: [dispX_N1, 170] });
+
+      o += part(
+        s,
+        'cdisp',
+        `<g>` +
+          `<path d="${dispExtLoop} V8" fill="none" stroke="transparent" stroke-width="32"/>` +
+          `<rect x="104" y="18" width="28" height="66" fill="transparent"/>` +
+          (selW === 'cdisp'
+            ? `<path d="${dispExtLoop}" fill="none" stroke="#ef4444" stroke-width="15" stroke-linecap="round" opacity=".45" style="filter:drop-shadow(0 0 8px #ef4444)"/>`
+            : '') +
+          `<path d="${dispExtLoop}" fill="none" stroke="#1e293b" stroke-width="9.5" stroke-linecap="round"/>` +
+          `<path d="${dispExtLoop}" fill="none" stroke="#64748b" stroke-width="7.2" stroke-linecap="round"/>` +
+          `<path d="${dispExtLoop}" fill="none" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round" opacity=".55" transform="translate(-1.5 -1)"/>` +
+          // Female inline Schuko/2-pin trailing socket (فيشة نتاية) wrapped in white insulating tape
+          `<g transform="translate(153 -20)" filter="url(#psh)">` +
+          `<path d="M-4.5 -18 L-7.5 -7 H7.5 L4.5 -18 Z" fill="#181b20" stroke="#020617" stroke-width=".9"/>` +
+          `<path d="M-5.2 -14 H5.2 M-6 -10.5 H6" stroke="#334155" stroke-width=".9"/>` +
+          `<rect x="-11.5" y="-7" width="23" height="27" rx="4.5" fill="#181b20" stroke="#020617" stroke-width="1.1"/>` +
+          `<rect x="-12.2" y="-3" width="24.4" height="14" rx="2" fill="#f1f5f9" stroke="#94a3b8" stroke-width=".85"/>` +
+          `<path d="M-12 1.5 L12 -1.2 M-12 6.8 L12 4.2" stroke="#cbd5e1" stroke-width=".9"/>` +
+          `<ellipse cx="0" cy="21" rx="11.5" ry="6.6" fill="#1e293b" stroke="#020617" stroke-width="1.1"/>` +
+          `<ellipse cx="0" cy="21" rx="8.6" ry="4.7" fill="#070a0f" stroke="${d.main ? '#ef4444' : '#475569'}" stroke-width=".85"/>` +
+          `<rect x="-1.2" y="16.1" width="2.4" height="2" rx=".5" fill="#cbd5e1"/>` +
+          `<rect x="-1.2" y="24" width="2.4" height="2" rx=".5" fill="#cbd5e1"/>` +
+          `<circle cx="-4.1" cy="21" r="2.05" fill="#020617" stroke="${d.main ? '#f59e0b' : '#94a3b8'}" stroke-width=".85"/>` +
+          `<circle cx="4.1" cy="21" r="2.05" fill="#020617" stroke="${d.main ? '#3b82f6' : '#94a3b8'}" stroke-width=".85"/>` +
+          `<text x="-18" y="-42" style="font:700 9px sans-serif;fill:#e2e8f0;text-anchor:middle">فيشة شاشة العرض (نتاية)</text>` +
+          `</g>` +
+          // Stripped grey sheath inside top duct + L1 (red) & N1 (blue) cores cleanly meeting X1 top stubs
+          `<path d="M118 50 V64" fill="none" stroke="#475569" stroke-width="7.5" stroke-linecap="round"/>` +
+          `<rect x="113" y="61" width="10" height="5.5" rx="1.2" fill="#1e293b" stroke="#64748b" stroke-width=".7"/>` +
+          `<path d="${dispCoreL1}" fill="none" stroke="#dc2626" stroke-width="3.2" stroke-linecap="round"/>` +
+          `<path d="${dispCoreL1}" fill="none" stroke="#fff" stroke-opacity=".17" stroke-width=".9" stroke-linecap="round"/>` +
+          `<path d="${dispCoreN1}" fill="none" stroke="#2563eb" stroke-width="3.2" stroke-linecap="round"/>` +
+          `<path d="${dispCoreN1}" fill="none" stroke="#fff" stroke-opacity=".17" stroke-width=".9" stroke-linecap="round"/>` +
+          pgGlandSvg(118, 50, -1, 1, d.main) +
+          `</g>`,
+        'كابل شاشة العرض بالفيشة النتاية (جلاند 1)',
+      );
+
+      // Cable #2: Top Gland #2 (x=188) -> Main 220V Power Supply cable (L y=85->92, N y=90->97, PE y=95->102)
+      const pwrX_L = epos('x1.L', 1)?.x ?? 102.5;
+      const pwrX_N = epos('x1.N', 1)?.x ?? 117.5;
+      const pwrX_PE = epos('x1.PE', 1)?.x ?? 132.5;
+      const pwrCableExt = `M188 -86 V22`;
+      const pwrCoreL = `M188 50 V79 Q188 85 180 85 H${pwrX_L + 7} Q${pwrX_L} 85 ${pwrX_L} 92`;
+      const pwrCoreN = `M188 50 V84 Q188 90 180 90 H${pwrX_N + 7} Q${pwrX_N} 90 ${pwrX_N} 97`;
+      const pwrCorePE = `M188 50 V89 Q188 95 180 95 H${pwrX_PE + 7} Q${pwrX_PE} 95 ${pwrX_PE} 102`;
+      const cpwrTrace = `${pwrCableExt} ${pwrCoreL} V170 ${pwrCoreN} V170 ${pwrCorePE} V170`;
+      traceCables.push({ id: 'cpwr', d: cpwrTrace, col: '#ef4444', endA: [188, -78], endB: [pwrX_L, 170] });
 
       o += part(
         s,
         'cpwr',
         `<g>` +
-          `<rect x="102" y="0" width="40" height="96" fill="transparent"/>` +
+          `<rect x="168" y="-86" width="40" height="182" fill="transparent"/>` +
           (selW === 'cpwr'
             ? `<path d="${pwrCableExt}" fill="none" stroke="#ef4444" stroke-width="18" stroke-linecap="round" opacity=".45" style="filter:drop-shadow(0 0 8px #ef4444)"/>`
             : '') +
           `<path d="${pwrCableExt}" fill="none" stroke="#1e293b" stroke-width="12" stroke-linecap="round"/>` +
           `<path d="${pwrCableExt}" fill="none" stroke="#64748b" stroke-width="9" stroke-linecap="round"/>` +
           `<path d="${pwrCableExt}" fill="none" stroke="#cbd5e1" stroke-width="2.5" stroke-linecap="round" opacity=".55" transform="translate(-2.2 0)"/>` +
-          `<path d="M122 50 V72" fill="none" stroke="#475569" stroke-width="9" stroke-linecap="round"/>` +
-          `<rect x="116" y="68" width="12" height="6" rx="1.5" fill="#1e293b" stroke="#64748b" stroke-width=".7"/>` +
+          `<path d="M188 50 V64" fill="none" stroke="#475569" stroke-width="9" stroke-linecap="round"/>` +
+          `<rect x="182" y="61" width="12" height="6" rx="1.5" fill="#1e293b" stroke="#64748b" stroke-width=".7"/>` +
           `<path d="${pwrCoreL}" fill="none" stroke="#dc2626" stroke-width="3.2" stroke-linecap="round"/>` +
+          `<path d="${pwrCoreN}" fill="none" stroke="#2563eb" stroke-width="3.2" stroke-linecap="round"/>` +
           `<path d="${pwrCorePE}" fill="none" stroke="#16a34a" stroke-width="3.2" stroke-linecap="round"/>` +
           `<path d="${pwrCorePE}" fill="none" stroke="#eab308" stroke-width="2.4" stroke-dasharray="4 4" stroke-linecap="round"/>` +
-          `<path d="${pwrCoreN}" fill="none" stroke="#2563eb" stroke-width="3.2" stroke-linecap="round"/>` +
-          pgGlandSvg(122, 50, -1, 1, true) +
+          pgGlandSvg(188, 50, -1, 2, true) +
           `</g>`,
-        'كابل الباور الرئيسي (جلاند 1)',
+        'كابل التغذية الرئيسية 220V (جلاند 2)',
       );
 
-      // Real EMAS 20A Rotary Isolator mounted on the RIGHT inner sidewall beside X2 (matching IMG_3459 & IMG_3460)
-      const doorInL = `M107.5 358 H1034 Q1040 358 1040 368 V1082 H1042 V1072`;
-      const doorInN = `M137.5 364 H1042 Q1048 364 1048 374 V1082 H1052 V1072`;
-      const doorOutN1Path = `M1044 1016 V347 H61 V91 H167.5 V170`;
-      const doorOutL1Path = `M1054 1016 V904 Q1054 895 1044 895 H942.9 V1003`;
+      // Cable #3: Top Gland #3 (x=258) -> Motor output cable (3 wires: U y=78->85, V y=84->91, W y=90->97 — NO PE)
+      const motX_U = epos('x1.U', 1)?.x ?? 297.5;
+      const motX_V = epos('x1.V', 1)?.x ?? 312.5;
+      const motX_W = epos('x1.W', 1)?.x ?? 327.5;
+      const motCableExt = `M258 -86 V22`;
+      const motCoreU = `M258 50 V72 Q258 78 266 78 H${motX_U - 7} Q${motX_U} 78 ${motX_U} 85`;
+      const motCoreV = `M258 50 V78 Q258 84 266 84 H${motX_V - 7} Q${motX_V} 84 ${motX_V} 91`;
+      const motCoreW = `M258 50 V84 Q258 90 266 90 H${motX_W - 7} Q${motX_W} 90 ${motX_W} 97`;
+      const cmotTrace = `${motCableExt} M${motX_U} 170 V85 ${motCoreU} M${motX_W} 170 V97 ${motCoreW}`;
+      traceCables.push({ id: 'cmot', d: cmotTrace, col: '#c084fc', endA: [258, -78], endB: [motX_U, 170] });
+
+      o += part(
+        s,
+        'cmot',
+        `<g>` +
+          `<rect x="238" y="-86" width="40" height="182" fill="transparent"/>` +
+          (selW === 'cmot'
+            ? `<path d="${motCableExt}" fill="none" stroke="#c084fc" stroke-width="18" stroke-linecap="round" opacity=".45" style="filter:drop-shadow(0 0 8px #c084fc)"/>`
+            : '') +
+          `<path d="${motCableExt}" fill="none" stroke="#1e293b" stroke-width="11" stroke-linecap="round"/>` +
+          `<path d="${motCableExt}" fill="none" stroke="#64748b" stroke-width="8.2" stroke-linecap="round"/>` +
+          `<path d="${motCableExt}" fill="none" stroke="#cbd5e1" stroke-width="2.2" stroke-linecap="round" opacity=".55" transform="translate(-2 0)"/>` +
+          `<path d="M258 50 V64" fill="none" stroke="#475569" stroke-width="8.2" stroke-linecap="round"/>` +
+          `<rect x="252" y="61" width="12" height="5.5" rx="1.5" fill="#1e293b" stroke="#64748b" stroke-width=".7"/>` +
+          `<path d="${motCoreU}" fill="none" stroke="#0f172a" stroke-width="3.2" stroke-linecap="round"/>` +
+          `<path d="${motCoreU}" fill="none" stroke="#c084fc" stroke-width="1.3" opacity="${d.run ? 0.95 : 0.4}" stroke-linecap="round"/>` +
+          `<path d="${motCoreV}" fill="none" stroke="#eab308" stroke-width="3" stroke-linecap="round"/>` +
+          `<path d="${motCoreW}" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round"/>` +
+          pgGlandSvg(258, 50, -1, 3, d.run) +
+          `</g>`,
+        'كابل خرج الإنفرتر للموتور U/V/W (جلاند 3)',
+      );
+
+      // Real EMAS 20A Rotary Isolator mounted on the RIGHT inner sidewall:
+      // L,N leave X1 bottom -> upper-mid duct -> right vertical duct -> EMAS 20A IN;
+      // L1,N1 return UP right vertical duct -> TOP horizontal duct -> enter X1.L1 & X1.N1 from ABOVE (top: 1)
+      const doorX_L = epos('x1.L', 0)?.x ?? 102.5;
+      const doorX_N = epos('x1.N', 0)?.x ?? 117.5;
+      const doorX_L1 = epos('x1.L1', 1)?.x ?? 147.5;
+      const doorX_N1 = epos('x1.N1', 1)?.x ?? 222.5;
+      const doorInL = `M${doorX_L} 344 H1017 Q1025 344 1025 352 V1082 Q1025 1085 1033 1085 H1042 V1072`;
+      const doorInN = `M${doorX_N} 350 H1023 Q1031 350 1031 358 V1080 Q1031 1083 1039 1083 H1052 V1072`;
+      const doorOutL1Path = `M1050 1016 V110 Q1050 102 1042 102 H${doorX_L1 + 8} Q${doorX_L1} 102 ${doorX_L1} 110`;
+      const doorOutN1Path = `M1044 1016 V116 Q1044 108 1036 108 H${doorX_N1 + 8} Q${doorX_N1} 108 ${doorX_N1} 116`;
       const cdoorTrace =
-        `M107.5 262 V358 H1040 V1082 H1042 V1072 ` +
-        `M137.5 262 V364 H1048 V1082 H1052 V1072 ` +
-        `${doorOutN1Path} ${doorOutL1Path}`;
-      traceCables.push({ id: 'cdoor', d: cdoorTrace, col: '#ef4444', endA: [107.5, 262], endB: [942.9, 1003] });
+        `M${doorX_L} 262 V344 H1017 Q1025 344 1025 352 V1082 Q1025 1085 1033 1085 H1042 V1072 ` +
+        `M${doorX_N} 262 V350 H1023 Q1031 350 1031 358 V1080 Q1031 1083 1039 1083 H1052 V1072 ` +
+        `${doorOutL1Path} V170 ` +
+        `${doorOutN1Path} V170`;
+      traceCables.push({ id: 'cdoor', d: cdoorTrace, col: '#ef4444', endA: [doorX_L, 262], endB: [doorX_N1, 170] });
       o += part(
         s,
         'cdoor',
         `<g>` +
-          // Invisible hit path + L & N wires dropping down right vertical duct into red ferrules at bottom of EMAS 20A
-          `<path d="${doorInL} ${doorInN}" fill="none" stroke="transparent" stroke-width="14"/>` +
-          `<path d="M1040 890 V1078 Q1040 1084 1042 1084 V1072" fill="none" stroke="#0c1016" stroke-width="3.8" stroke-linecap="round"/>` +
-          `<path d="M1040 890 V1078 Q1040 1084 1042 1084 V1072" fill="none" stroke="#ef4444" stroke-width="1.6" opacity=".82" stroke-linecap="round"/>` +
-          `<path d="M1048 890 V1078 Q1048 1084 1052 1084 V1072" fill="none" stroke="#0c1016" stroke-width="3.8" stroke-linecap="round"/>` +
-          `<path d="M1048 890 V1078 Q1048 1084 1052 1084 V1072" fill="none" stroke="#3b82f6" stroke-width="1.6" opacity=".82" stroke-linecap="round"/>` +
-          // N1 returning UP right duct to X1.N1 & L1 routing directly into X2.L1 right beside it
-          `<path d="M1044 1016 V890" fill="none" stroke="#0c1016" stroke-width="3.6" stroke-linecap="round"/>` +
-          `<path d="M1044 1016 V890" fill="none" stroke="#3b82f6" stroke-width="1.6" opacity="${d.main ? 0.9 : 0.45}" stroke-linecap="round"/>` +
-          `<path d="M1054 1016 V904 Q1054 895 1044 895 H942.9 V1003" fill="none" stroke="#0c1016" stroke-width="3.6" stroke-linecap="round"/>` +
-          `<path d="M1054 1016 V904 Q1054 895 1044 895 H942.9 V1003" fill="none" stroke="#ef4444" stroke-width="1.6" opacity="${d.main ? 0.9 : 0.45}" stroke-linecap="round"/>` +
-          // Physical EMAS 20A Switch Body mounted on RIGHT steel sidewall beside X2 (IMG_3459 + IMG_3460)
+          `<path d="${doorInL} ${doorInN} ${doorOutL1Path} ${doorOutN1Path}" fill="none" stroke="transparent" stroke-width="14"/>` +
+          // Full continuous L wire from X1 bottom -> upper-mid duct -> right vertical duct -> EMAS 20A IN
+          `<path d="${doorInL}" fill="none" stroke="#0c1016" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>` +
+          `<path d="${doorInL}" fill="none" stroke="#ef4444" stroke-width="1.6" opacity=".88" stroke-linecap="round" stroke-linejoin="round"/>` +
+          // Full continuous N wire from X1 bottom -> upper-mid duct -> right vertical duct -> EMAS 20A IN
+          `<path d="${doorInN}" fill="none" stroke="#0c1016" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>` +
+          `<path d="${doorInN}" fill="none" stroke="#3b82f6" stroke-width="1.6" opacity=".88" stroke-linecap="round" stroke-linejoin="round"/>` +
+          // Full continuous N1 & L1 wires returning UP right vertical duct -> TOP horizontal duct -> X1 top (top: 1)
+          `<path d="${doorOutN1Path}" fill="none" stroke="#0c1016" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>` +
+          `<path d="${doorOutN1Path}" fill="none" stroke="#3b82f6" stroke-width="1.6" opacity="${d.main ? 0.92 : 0.45}" stroke-linecap="round" stroke-linejoin="round"/>` +
+          `<path d="${doorOutL1Path}" fill="none" stroke="#0c1016" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>` +
+          `<path d="${doorOutL1Path}" fill="none" stroke="#ef4444" stroke-width="1.6" opacity="${d.main ? 0.92 : 0.45}" stroke-linecap="round" stroke-linejoin="round"/>` +
+          // Physical EMAS 20A Switch Body mounted on RIGHT steel sidewall
           `<g filter="url(#psh)">` +
           `<rect x="1069" y="1014" width="17" height="54" rx="2" fill="#0f172a" stroke="#475569" stroke-width="1"/>` +
           `<rect x="1047" y="1018" width="22" height="46" rx="2" fill="#1d4ed8" stroke="#1e3a8a" stroke-width="1"/>` +
@@ -1959,41 +2112,19 @@ export const SIM_VIEWS: Record<SimViewId, SimViewDef> = {
         'مفتاح الفصل الرئيسي EMAS 20A',
       );
 
-      // Remaining 7 Top PG Cable Glands (#2..#8) along top steel roof
-      [198, 274, 350, 426, 502, 578, 654].forEach((gx, idx) => {
-        const gNum = idx + 2;
+      // Remaining 7 Top PG Cable Glands (#4..#10) along top steel roof (awaiting user's cable-by-cable mapping)
+      [328, 398, 468, 538, 608, 678, 748].forEach((gx, idx) => {
+        const gNum = idx + 4;
         o += part(
           s,
           `glandTop${gNum}`,
           `<g>` +
-            `<rect x="${gx - 20}" y="0" width="40" height="54" fill="transparent"/>` +
-            `<path d="M${gx} 2 V22" fill="none" stroke="#1e293b" stroke-width="9" stroke-linecap="round"/>` +
-            `<path d="M${gx} 2 V22" fill="none" stroke="#475569" stroke-width="6.8" stroke-linecap="round"/>` +
+            `<rect x="${gx - 20}" y="-86" width="40" height="140" fill="transparent"/>` +
+            `<path d="M${gx} -86 V22" fill="none" stroke="#1e293b" stroke-width="9" stroke-linecap="round"/>` +
+            `<path d="M${gx} -86 V22" fill="none" stroke="#475569" stroke-width="6.8" stroke-linecap="round"/>` +
             pgGlandSvg(gx, 50, -1, gNum, false) +
             `</g>`,
           `جلاند علوي #${gNum}`,
-        );
-      });
-
-      // Bottom 3 PG Cable Glands (IMG_3438) under bottom cabinet floor (y = 1280)
-      (
-        [
-          [340, 1, false, 'M340 1308 C340 1352 240 1368 150 1326'],
-          [440, 2, true, 'M440 1312 C440 1372 250 1384 150 1326'],
-          [540, 3, false, 'M540 1308 C540 1354 310 1362 150 1326'],
-        ] as const
-      ).forEach(([gx, gNum, spiral, loopD]) => {
-        o += part(
-          s,
-          `glandBot${gNum}`,
-          `<g>` +
-            `<path d="${loopD}" fill="none" stroke="transparent" stroke-width="18"/>` +
-            `<path d="${loopD}" fill="none" stroke="#05070a" stroke-width="9.5" stroke-linecap="round"/>` +
-            `<path d="${loopD}" fill="none" stroke="#1e293b" stroke-width="7.2" stroke-linecap="round"/>` +
-            `<path d="${loopD}" fill="none" stroke="#475569" stroke-width="1.6" stroke-linecap="round" opacity=".5" transform="translate(0 -1.5)"/>` +
-            pgGlandSvg(gx, 1280, 1, gNum, false, spiral) +
-            `</g>`,
-          `جلاند سفلي #${gNum}`,
         );
       });
 
@@ -2004,7 +2135,7 @@ export const SIM_VIEWS: Record<SimViewId, SimViewDef> = {
         ductSpecsV.map((d0) => ductFrontV(...d0)).join('') +
         `</g>`;
 
-      // Open Back-of-Door Assembly next to the cabinet on the right (matching IMG_3460)
+      // Open Back-of-Door Assembly next to the cabinet on the right (custom vector SVG matching real components)
       if (s.showDoorBack) {
         const doorX = 1116;
         const doorW = 626;
@@ -2033,98 +2164,138 @@ export const SIM_VIEWS: Record<SimViewId, SimViewDef> = {
           R(doorX + doorW - 32, 620, 22, 68, '#e2e8f0', 'stroke="#64748b" stroke-width="1.2"', 4) +
           `<rect x="${doorX + doorW - 25}" y="644" width="8" height="20" rx="2" fill="#334155"/>` +
           `<text x="${doorX + doorW / 2}" y="33" style="font:800 17px sans-serif;fill:#cbd5e1;text-anchor:middle">ضهر باب اللوحة (مفتوح)</text>` +
+          // Adhesive nylon cable-tie bases mounted on painted door steel
+          R(1278, 939, 22, 22, '#f1f5f9', 'stroke="#94a3b8" stroke-width=".9"', 3) +
+          R(1388, 939, 22, 22, '#f1f5f9', 'stroke="#94a3b8" stroke-width=".9"', 3) +
+          R(1510, 939, 22, 22, '#f1f5f9', 'stroke="#94a3b8" stroke-width=".9"', 3) +
           `</g>`;
 
-        // Door Harness Wires from spiral wrap -> KTP400 24V, Start (2S1.3) & E-Stop (2S1.2)
-        const hmi24Wire = `M1245 950 H1292 Q1306 950 1306 936 V880`;
-        const startWires =
-          `<path d="M1245 950 H1525 Q1542 950 1542 932 V760" fill="none" stroke="#0c1016" stroke-width="4" stroke-linecap="round"/>` +
-          `<path d="M1245 950 H1525 Q1542 950 1542 932 V760" fill="none" stroke="${d.v ? '#facc15' : '#475569'}" stroke-width="1.6" stroke-linecap="round"/>` +
-          `<path d="M1556 760 V916 Q1556 936 1534 936 H1245" fill="none" stroke="#0c1016" stroke-width="3.6" stroke-linecap="round"/>` +
-          `<path d="M1556 760 V916 Q1556 936 1534 936 H1245" fill="none" stroke="${d.k || s.start > 0 ? '#4ade80' : '#475569'}" stroke-width="1.5" stroke-linecap="round"/>`;
-        const esWires =
-          `<path d="M1245 956 H1568 Q1582 956 1582 940 V886" fill="none" stroke="#0c1016" stroke-width="4" stroke-linecap="round"/>` +
-          `<path d="M1245 956 H1568 Q1582 956 1582 940 V886" fill="none" stroke="${d.v && !s.es ? '#4ade80' : '#ef4444'}" stroke-width="1.6" stroke-linecap="round"/>`;
+        // Traceable 24V DC Power Cable (chmi24) from top X1 (+24/024) -> right vertical duct -> hinge spiral -> KTP400 X80 (1288, 858)
+        const hmiX1 = epos('x1.+24#3')?.x ?? 477.5;
+        const chmi24Trace = `M${hmiX1} 262 V358 Q${hmiX1} 368 ${hmiX1 + 10} 368 H1028 Q1038 368 1038 378 V1218 Q1038 1236 1052 1218 L1085 1126 C1130 1104 1175 964 1255 950 H1274 Q1288 950 1288 936 V858`;
+        traceCables.push({
+          id: 'chmi24',
+          d: chmi24Trace,
+          col: '#facc15',
+          endA: [hmiX1, 262],
+          endB: [1288, 858],
+        });
 
-        o +=
-          `<g pointer-events="none">` +
-          // Adhesive nylon cable-tie mounts on painted door steel
-          R(1284, 938, 22, 22, '#f1f5f9', 'stroke="#94a3b8" stroke-width=".9"', 3) +
-          R(1496, 938, 22, 22, '#f1f5f9', 'stroke="#94a3b8" stroke-width=".9"', 3) +
-          `<path d="${hmi24Wire}" fill="none" stroke="#0c1016" stroke-width="4.6" stroke-linecap="round"/>` +
-          `<path d="${hmi24Wire}" fill="none" stroke="${d.v ? '#facc15' : '#475569'}" stroke-width="1.8" stroke-linecap="round"/>` +
-          startWires +
-          esWires +
-          // Spiral wrap conduit crossing cabinet hinge gap onto door (IMG_3460)
-          `<path d="M1085 1126 C1130 1104 1175 964 1255 950" fill="none" stroke="#1e293b" stroke-width="18" stroke-linecap="round" opacity=".55"/>` +
-          spiralSegs +
-          `</g>`;
-
-        // 1) Rear of Siemens SIMATIC HMI KTP400 Basic (x=1242..1486, y=690..880)
+        // 1) Rear of Siemens SIMATIC HMI KTP400 Basic (276x226 at x=1196, y=670)
+        //    Ports at bottom: X80 DC24V (1288, 858) | X60 USB empty (1332, 858) | X1 P1 PROFINET (1380, 858)
         o += part(
           s,
           'hmi',
-          `<g filter="url(#psh)">` +
-            R(1242, 690, 244, 188, '#6f7883', 'stroke="#334155" stroke-width="2"', 10) +
-            R(1254, 700, 220, 168, '#7e8792', 'stroke="#475569" stroke-width="1.2"', 6) +
-            // Left & right cooling vent louvers
-            Array.from(
-              { length: 7 },
-              (_, i) =>
-                `<rect x="1256" y="${720 + i * 16}" width="16" height="6" rx="2" fill="#1e293b"/>` +
-                `<rect x="1456" y="${720 + i * 16}" width="16" height="6" rx="2" fill="#1e293b"/>`,
-            ).join('') +
-            // White Siemens rear product label
-            `<g transform="translate(1364 776) rotate(-14)">` +
-            R(-52, -32, 104, 64, '#f8fafc', 'stroke="#94a3b8" stroke-width="1"', 3) +
-            `<text x="0" y="-17" style="font:900 10px sans-serif;fill:#0f172a;text-anchor:middle">SIEMENS</text>` +
-            `<text x="0" y="-4" style="font:700 7px sans-serif;fill:#334155;text-anchor:middle">SIMATIC HMI KTP400</text>` +
-            `<text x="0" y="7" style="font:700 6.8px monospace;fill:#475569;text-anchor:middle">6AV2 123-2DB03-0AX0</text>` +
-            `<rect x="-34" y="13" width="68" height="10" fill="#1e293b" opacity=".82"/>` +
-            `</g>` +
-            // Bottom DC 24V green terminal plug + sleeves (+24 / 024)
-            R(1292, 870, 28, 14, '#16a34a', 'stroke="#14532d" stroke-width="1"', 2) +
-            slvScaled(1299, 898, '+24', 0.8) +
-            slvScaled(1314, 898, '024V', 0.8) +
-            // Bottom PROFINET RJ45 socket + green Link LED + white plug
-            R(1382, 868, 28, 16, '#1e293b', 'stroke="#475569" stroke-width="1"', 2) +
-            `<circle cx="1376" cy="876" r="3" fill="${d.hmiLink ? '#4ade80' : '#1e293b'}" ${d.hmiLink ? glow('#4ade80') : ''}/>` +
-            (s.panel.eth3Out ? '' : swPlugIn(1396, 877, '#d8d4c8', '#6f6c63')) +
-            `<text x="1364" y="858" style="font:700 8px sans-serif;fill:#cbd5e1;text-anchor:middle">DC 24V · PROFINET (LAN)</text>` +
-            `</g>`,
+          `<g transform="translate(1196 670)">${ktp400RearSvg({
+            powered: d.v,
+            linkUp: d.hmiLink,
+            ethOut: false,
+          })}</g>`,
           'ضهر شاشة سيمنز KTP400',
         );
 
-        // 2) Rear of Start Button (2S1.3) — White 24V LED Block + Black NO Contact Block
+        // 2) Rear of Start Button (2S1.3) — slim rear collar (88x106) with 24V LED (X1/X2) & NO block (4 top out / 3 bottom in)
         o += part(
           s,
           'start',
-          `<g filter="url(#psh)">` +
-            R(1520, 686, 36, 62, '#e2e8f0', 'stroke="#64748b" stroke-width="1.4"', 4) +
-            R(1558, 686, 46, 62, '#1e293b', 'stroke="#475569" stroke-width="1.4"', 4) +
-            `<circle cx="1538" cy="716" r="6" fill="${d.k || s.start > 0 ? '#4ade80' : '#94a3b8'}" ${d.k || s.start > 0 ? glow('#4ade80') : ''}/>` +
-            `<text x="1581" y="712" style="font:800 9px sans-serif;fill:#cbd5e1;text-anchor:middle">3 NO 4</text>` +
-            `<text x="1581" y="728" style="font:700 8px sans-serif;fill:#4ade80;text-anchor:middle">START</text>` +
-            slvScaled(1538, 760, '024V', 0.78) +
-            slvScaled(1564, 760, '9', 0.78) +
-            `</g>`,
+          `<g transform="translate(1554 662)">${schneiderContactSvg({
+            type: 'NO',
+            active: s.start > 0,
+            withLamp: true,
+            lampOn: d.k || s.start > 0,
+          })}</g>` +
+            `<text x="1598" y="632" pointer-events="none" style="font:700 9.5px sans-serif;fill:#e2e8f0;text-anchor:middle">ستارت 2S1.3 (+ لمبة 24V)</text>`,
           'ضهر زرار الستارت 2S1.3',
         );
 
-        // 3) Rear of E-Stop Mushroom Button (2S1.2) — Metal Flange + Black NC Contact Block
+        // 3) Rear of E-Stop Button (2S1.2) — slim metallic ZB4 collar (88x106) with NC block (2 top out / 1 bottom in)
         o += part(
           s,
           'es',
-          `<g filter="url(#psh)">` +
-            R(1572, 796, 42, 66, 'url(#metal)', 'stroke="#475569" stroke-width="1.3"', 6) +
-            R(1526, 800, 48, 58, '#111827', 'stroke="#475569" stroke-width="1.4"', 4) +
-            `<text x="1550" y="824" style="font:800 9px sans-serif;fill:#f8fafc;text-anchor:middle">1 NC 2</text>` +
-            `<text x="1550" y="840" style="font:700 8px sans-serif;fill:${s.es ? '#ef4444' : '#facc15'};text-anchor:middle">${s.es ? 'مضغوط' : 'E-STOP'}</text>` +
-            slvScaled(1538, 872, '10', 0.78) +
-            slvScaled(1564, 872, '11', 0.78) +
-            `</g>`,
+          `<g transform="translate(1554 806)">${schneiderContactSvg({
+            type: 'NC',
+            active: !s.es,
+          })}</g>` +
+            `<text x="1538" y="862" pointer-events="none" style="font:700 9.5px sans-serif;fill:${s.es ? '#f87171' : '#facc15'};text-anchor:end">${s.es ? 'طوارئ (مضغوط)' : 'طوارئ 2S1.2'}</text>`,
           'ضهر زرار الطوارئ 2S1.2',
         );
+
+        // Wire colors driven by live panel state
+        const w11Color = d.v ? '#4ade80' : '#475569';
+        const w10Color = d.v ? (s.es ? '#ef4444' : '#4ade80') : '#475569';
+        const w9Color = d.k || s.start > 0 ? '#4ade80' : '#475569';
+        const w024Color = d.v ? '#60a5fa' : '#475569';
+        const w24PlusCol = d.v ? '#facc15' : '#64748b';
+
+        // KTP400 Cables drawn AFTER ktp400RearSvg so plugs & wires visibly enter X80 (1288, 858) and X1 P1 (1380, 858) in front of the bezel cutout!
+        const chmiJacket = `M1250 950 H1274 Q1288 950 1288 936 V898`;
+        const hmiPosWire = `M1288 898 Q1282.5 884 1282.5 863`;
+        const hmiNegWire = `M1288 898 Q1293.5 884 1293.5 863`;
+        const isChmiSel = selW === 'chmi24';
+
+        o += part(
+          s,
+          'chmi24',
+          `<g>` +
+            `<path d="${chmiJacket}" fill="none" stroke="transparent" stroke-width="18"/>` +
+            (isChmiSel
+              ? `<path d="${chmiJacket}" fill="none" stroke="#facc15" stroke-width="9.5" stroke-linecap="round" opacity=".45" style="filter:drop-shadow(0 0 6px #facc15)"/>`
+              : '') +
+            `<path d="${chmiJacket}" fill="none" stroke="#111827" stroke-width="5.2" stroke-linecap="round"/>` +
+            `<path d="${chmiJacket}" fill="none" stroke="#475569" stroke-width="1.4" stroke-linecap="round" opacity=".6"/>` +
+            `<path d="${hmiPosWire}" fill="none" stroke="#0c1016" stroke-width="3.6" stroke-linecap="round"/>` +
+            `<path d="${hmiPosWire}" fill="none" stroke="${w24PlusCol}" stroke-width="1.6" stroke-linecap="round"/>` +
+            `<path d="${hmiNegWire}" fill="none" stroke="#0c1016" stroke-width="3.6" stroke-linecap="round"/>` +
+            `<path d="${hmiNegWire}" fill="none" stroke="${w024Color}" stroke-width="1.6" stroke-linecap="round"/>` +
+            slvScaled(1272, 886, '+24', 0.68) +
+            slvScaled(1304, 886, '024', 0.68) +
+            `</g>`,
+          'كابل تغذية الشاشة 24V (X80)',
+        );
+
+        // Door-side PROFINET cable (ceth3) entering X1 P1 RJ45 port at (1380, 862) visibly in front of lower housing
+        if (s.showCables) {
+          const ceth3DoorPath = `M1255 950 H1366 Q1380 950 1380 936 V864`;
+          o +=
+            tube('ceth3', 'كابل شاشة سيمنز', ceth3DoorPath, '#d8d4c8', '#6f6c63', '#f6f4ec', 5.8) +
+            `<g pointer-events="none">` +
+            `<rect x="1374.5" y="861" width="11" height="14" rx="2" fill="#e5e2d9" stroke="#6f6c63" stroke-width=".9"/>` +
+            `<path d="M1376.5 865h7M1376.5 868.5h7M1376.5 872h7" stroke="#9ca3af" stroke-width=".8"/>` +
+            `</g>`;
+        }
+
+        // Series Door Safety/Rope Circuit Wires landing straight into the slim contact pockets:
+        // 11 -> E-Stop bottom (1: 1625, 894) | E-Stop top (2: 1625, 820) -> 10 -> Start bottom (3: 1625, 750) | Start top (4: 1625, 676) -> 9 -> LED X1 (1571, 676) + K1.A1 | 024 -> LED X2 (1571, 750)
+        const doorRopeWires =
+          `<g pointer-events="none">` +
+          // 11 (from rope safety circuit -> straight UP into E-Stop bottom 1 at 1625, 894)
+          `<path d="M1250 956 H1611 Q1625 956 1625 942 V894" fill="none" stroke="#0c1016" stroke-width="3.8" stroke-linecap="round"/>` +
+          `<path d="M1250 956 H1611 Q1625 956 1625 942 V894" fill="none" stroke="${w11Color}" stroke-width="1.6" stroke-linecap="round"/>` +
+          slvScaled(1625, 926, '11', 0.68) +
+          // 10 (straight vertical series link exiting E-Stop top 2 at 1625, 820 -> entering Start bottom 3 at 1625, 750)
+          `<path d="M1625 820 V750" fill="none" stroke="#0c1016" stroke-width="3.8" stroke-linecap="round"/>` +
+          `<path d="M1625 820 V750" fill="none" stroke="${w10Color}" stroke-width="1.6" stroke-linecap="round"/>` +
+          slvScaled(1625, 785, '10', 0.68) +
+          // 9 (exiting Start top 4 at 1625, 676 -> jumper to LED X1 at 1571, 676 + return down harness to K1.A1)
+          `<path d="M1625 676 V658 Q1625 648 1613 648 H1583 Q1571 648 1571 658 V676" fill="none" stroke="#0c1016" stroke-width="3.8" stroke-linecap="round"/>` +
+          `<path d="M1625 676 V658 Q1625 648 1613 648 H1583 Q1571 648 1571 658 V676" fill="none" stroke="${w9Color}" stroke-width="1.6" stroke-linecap="round"/>` +
+          `<path d="M1571 658 V648 H1514 Q1502 648 1502 660 V922 Q1502 936 1488 936 H1250" fill="none" stroke="#0c1016" stroke-width="3.8" stroke-linecap="round"/>` +
+          `<path d="M1571 658 V648 H1514 Q1502 648 1502 660 V922 Q1502 936 1488 936 H1250" fill="none" stroke="${w9Color}" stroke-width="1.6" stroke-linecap="round"/>` +
+          slvScaled(1598, 648, '9', 0.68) +
+          slvScaled(1476, 936, '9→K1', 0.68) +
+          // 024 (common 0V entering bottom LED X2 at 1571, 750)
+          `<path d="M1250 944 H1526 Q1538 944 1538 930 V796 Q1538 784 1550 784 H1559 Q1571 784 1571 772 V750" fill="none" stroke="#0c1016" stroke-width="3.6" stroke-linecap="round"/>` +
+          `<path d="M1250 944 H1526 Q1538 944 1538 930 V796 Q1538 784 1550 784 H1559 Q1571 784 1571 772 V750" fill="none" stroke="${w024Color}" stroke-width="1.5" stroke-linecap="round"/>` +
+          slvScaled(1571, 784, '024', 0.68) +
+          // Spiral wrap conduit crossing cabinet hinge gap onto door (drawn over harness origin)
+          `<path d="M1085 1126 C1130 1104 1175 964 1255 950" fill="none" stroke="#1e293b" stroke-width="18" stroke-linecap="round" opacity=".55"/>` +
+          spiralSegs +
+          // Safety/rope circuit summary tag under door harness
+          R(1248, 976, 424, 28, '#0f172a', 'stroke="#334155" stroke-width="1.2"', 6) +
+          `<text x="1460" y="994" style="font:700 10px sans-serif;fill:#cbd5e1;text-anchor:middle">دايرة الحبل (توالي): 11 → طوارئ (دخل 1 / خرج 2) → 10 → ستارت (دخل 3 / خرج 4 + لمبة) → 9 → K1.A1</text>` +
+          `</g>`;
+
+        o += doorRopeWires;
       }
 
       // HP adapter brick, C13 plug head, and DC choke sit cleanly in front of the bottom duct
@@ -2211,14 +2382,21 @@ export const SIM_VIEWS: Record<SimViewId, SimViewDef> = {
             !d.v ? 'PLC OFF' : s.panel.plcMcRemoved ? 'PLC ERR (MC)' : s.panel.plcStop ? 'PLC STOP' : 'PLC RUN',
             !d.v ? '#64748b' : s.panel.plcMcRemoved ? '#ef4444' : s.panel.plcStop ? '#f59e0b' : '#38bdf8',
           ],
-          [735, 650, `AQ: ${d.aqVolts.toFixed(1)}V`, d.aqVolts > 0.05 ? '#22d3ee' : '#64748b'],
+          [730, 625, `AQ: ${d.aqVolts.toFixed(1)}V`, d.aqVolts > 0.05 ? '#22d3ee' : '#64748b'],
           [855, 968, d.swPow ? 'SW 24V OK' : 'SW OFF', d.swPow ? '#4ade80' : '#64748b'],
           [235, 1052, d.pcPow ? 'PC 19.5V ON' : 'PC OFF', d.pcPow ? '#38bdf8' : '#64748b'],
+          ...(s.showDoorBack
+            ? ([
+                [1288, 648, d.v ? 'X80: 24.0V' : 'X80: 0V', d.v ? '#facc15' : '#64748b'],
+                [1598, 608, s.start > 0 || d.k ? 'NO مقفول (9)' : 'NO مفتوح', s.start > 0 || d.k ? '#4ade80' : '#94a3b8'],
+                [1682, 860, s.es ? 'NC مقطوع' : 'NC واصل (11→10)', s.es ? '#ef4444' : '#4ade80'],
+              ] as Array<[number, number, string, string]>)
+            : []),
         ];
         probes.forEach(([px, py, txt, col]) => {
           o +=
             `<g pointer-events="none">` +
-            R(px - 46, py - 14, 92, 24, '#0f172a', `stroke="${col}" stroke-width="1.5"`, 6) +
+            R(px - 50, py - 14, 100, 24, '#0f172a', `stroke="${col}" stroke-width="1.5"`, 6) +
             `<text x="${px}" y="${py + 2}" style="font:700 10px 'IBM Plex Mono',monospace;text-anchor:middle;fill:${col};direction:ltr">${txt}</text>` +
             '</g>';
         });

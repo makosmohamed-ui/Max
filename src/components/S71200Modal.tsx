@@ -266,11 +266,11 @@ export const S71200Modal: React.FC<S71200ModalProps> = (props) => {
             <div className="flex flex-wrap items-center gap-2">
               <Cpu className="h-5 w-5 shrink-0 text-teal-400" />
               <h2 className="m-0 text-base font-bold text-white" dir="ltr">
-                SIMATIC S7-1200 · CPU 1215C + SB 1232 AQ
+                SIMATIC S7-1200 · CPU 1215C + SM 1221 DC
               </h2>
             </div>
             <p className="m-0 mt-1 text-xs text-slate-400" dir="ltr">
-              6ES7 215-1HG40-0XB0 · SB 1232 AQ (6ES7 232-4HA30-0XB0) · MAC 8C-F3-19-DB-6F-AB
+              6ES7 215-1HG40-0XB0 · SM 1221 DC (DI 16 × 24VDC) · SB 1232 AQ (6ES7 232-4HA30-0XB0) · MAC 8C-F3-19-DB-6F-AB
             </p>
           </div>
           <button

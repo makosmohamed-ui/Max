@@ -179,19 +179,19 @@ export const InfoSheet: React.FC<InfoSheetProps> = ({
           </div>
         )}
 
-        {/* Rich PLC Live Vector + SB 1232 AQ + I/O Status Card */}
+        {/* Rich PLC Live Vector + SB 1232 AQ + SM 1221 DC Status Card */}
         {isPlc && (
           <div className="mb-3 rounded-xl border border-slate-700/80 bg-[#0d1525] p-3">
             <div className="overflow-x-auto" dir="ltr">
               <svg
-                viewBox="0 0 1002 645"
+                viewBox="0 0 1300 645"
                 className="mx-auto block max-h-60 w-full"
-                aria-label="صورة الـ PLC"
+                aria-label="صورة الـ PLC والتوسعة"
                 dangerouslySetInnerHTML={{ __html: plcArt(derived, simState) }}
               />
             </div>
             <p className="mt-2 mb-0 text-xs leading-6 text-slate-300">
-              CPU <bdi dir="ltr">S7-1200 1215C</bdi> + <bdi dir="ltr">SB 1232 AQ</bdi>: فوق <bdi dir="ltr">X10</bdi> و<bdi dir="ltr">X11</bdi> ولمبات <bdi dir="ltr">DI a/b</bdi>، وفي المنتصف كارت <bdi dir="ltr">SB 1232 AQ</bdi> (<bdi dir="ltr" className="font-mono-tech text-cyan-300">{derived.aqVolts.toFixed(2)}V</bdi>)، وتحت <bdi dir="ltr">X19</bdi> و<bdi dir="ltr">X12</bdi> و<bdi dir="ltr">PROFINET X1</bdi>.
+              CPU <bdi dir="ltr">S7-1200 1215C</bdi> + وحدة التوسعة <bdi dir="ltr">SM 1221 DC</bdi>: كارت الإشارة <bdi dir="ltr">SB 1232 AQ</bdi> (<bdi dir="ltr" className="font-mono-tech text-cyan-300">{derived.aqVolts.toFixed(2)}V</bdi>) والتوسعة برصتين روزتات <bdi dir="ltr">X10/X11</bdi> فوق (<bdi dir="ltr">1M .0–.3 / 2M .4–.7</bdi>) و<bdi dir="ltr">X12/X13</bdi> تحت (<bdi dir="ltr">3M .0–.3 / 4M .4–.7</bdi>).
             </p>
           </div>
         )}
